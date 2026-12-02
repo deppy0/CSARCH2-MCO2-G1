@@ -5,10 +5,11 @@ const express = require('express');
 const cors = require('cors');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
+app.use(express.static('public')); // serve the UI files in the public folder
 
 app.get('/api/text', (req, res) => {
     res.json({ message: req.query.m || 'Hello World!' });
