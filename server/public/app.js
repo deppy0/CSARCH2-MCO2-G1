@@ -53,6 +53,22 @@ function rangeReason(numText, bits, signed) {
     return null;
 }
 
+// Read an operand typed as decimal or binary, and return it as a decimal string.
+// Binary input is turned into decimal here, since the backend expects decimal.
+// Returns { value } on success, or { error } if the input is not valid.
+function readOperand(text, format, name) {
+    if (format === 'binary') {
+        if (!/^[01]+$/.test(text)) {
+            return { error: `${name} must only have 0s and 1s (example: 0111).` };
+        }
+        return { value: BigInt('0b' + text).toString() };
+    }
+    if (!/^\d+$/.test(text)) {
+        return { error: `${name} must be a whole number, 0 or more.` };
+    }
+    return { value: BigInt(text).toString() }; // also removes extra leading zeros
+}
+
 
 /* ===== Feature 1: Decimal to Binary ===== */
 const dectobiForm = document.getElementById('dectobi-form');
@@ -114,15 +130,19 @@ function cleanAction(text) {
 divForm.addEventListener('submit', async (event) => {
     event.preventDefault(); // stop the page from reloading
 
-    const dividend = document.getElementById('div-a').value.trim();
-    const divisor = document.getElementById('div-b').value.trim();
+    const format = document.getElementById('div-format').value;
+    const a = readOperand(document.getElementById('div-a').value.trim(), format, 'Dividend');
+    const b = readOperand(document.getElementById('div-b').value.trim(), format, 'Divisor');
     const bits = document.getElementById('div-bits').value.trim();
 
     // Check the inputs before calling the backend
-    if (!/^\d+$/.test(dividend) || !/^\d+$/.test(divisor)) {
-        divResult.innerHTML = '<p class="error">Dividend and divisor must be whole numbers, 0 or more.</p>';
+    if (a.error || b.error) {
+        divResult.innerHTML = `<p class="error">${a.error || b.error}</p>`;
         return;
     }
+    const dividend = a.value;
+    const divisor = b.value;
+
     if (BigInt(divisor) === 0n) {
         divResult.innerHTML = '<p class="error">Cannot divide by zero.</p>';
         return;
@@ -152,7 +172,9 @@ divForm.addEventListener('submit', async (event) => {
             </tr>`).join('');
 
         divResult.innerHTML = `
-            <p class="muted">${dividend} ÷ ${divisor}:</p>
+            <p class="muted">${format === 'binary'
+                ? `${document.getElementById('div-a').value.trim()} ÷ ${document.getElementById('div-b').value.trim()} (binary) = ${dividend} ÷ ${divisor} (decimal)`
+                : `${dividend} ÷ ${divisor}`}:</p>
             <p><span class="label">Quotient (Q):</span> <span class="binary">${data.quotient}</span></p>
             <p><span class="label">Remainder (A):</span> <span class="binary">${data.remainder}</span></p>
             <table>
