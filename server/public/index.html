@@ -24,6 +24,16 @@
         <!-- Feature 1: Decimal to unsigned and signed binary -->
         <section id="dectobi">
             <h2>Decimal to Unsigned and Signed Binary</h2>
+            <form id="dectobi-form">
+                <label for="dectobi-num">Decimal number</label>
+                <input id="dectobi-num" type="text" placeholder="e.g. -5">
+
+                <label for="dectobi-bits">Data size (bits)</label>
+                <input id="dectobi-bits" type="number" min="2" placeholder="e.g. 8">
+
+                <button type="submit" class="compute">Convert</button>
+            </form>
+            <div id="dectobi-result" class="result"></div>
         </section>
 
         <!-- Feature 2: Sequential circuit binary multiplier -->

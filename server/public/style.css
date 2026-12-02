@@ -160,3 +160,18 @@ th {
     background: var(--bg);
     color: var(--muted);
 }
+
+/* ===== Result area ===== */
+.result {
+    margin-top: 20px;
+}
+
+.label {
+    color: var(--muted);
+    display: inline-block;
+    min-width: 200px;
+}
+
+.muted {
+    color: var(--muted);
+}
