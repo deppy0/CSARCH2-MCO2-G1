@@ -44,6 +44,19 @@
         <!-- Feature 3: Non-restoring division -->
         <section id="div">
             <h2>Division (Non-restoring)</h2>
+            <form id="div-form">
+                <label for="div-a">Dividend (Q)</label>
+                <input id="div-a" type="text" placeholder="e.g. 7">
+
+                <label for="div-b">Divisor (M)</label>
+                <input id="div-b" type="text" placeholder="e.g. 3">
+
+                <label for="div-bits">Data size (bits)</label>
+                <input id="div-bits" type="number" min="2" placeholder="e.g. 4">
+
+                <button type="submit" class="compute">Divide</button>
+            </form>
+            <div id="div-result" class="result"></div>
         </section>
     </main>
     <script src="app.js"></script>

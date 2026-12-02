@@ -175,3 +175,8 @@ th {
 .muted {
     color: var(--muted);
 }
+
+.binary-sm {
+    color: var(--accent);
+    letter-spacing: 1px;
+}

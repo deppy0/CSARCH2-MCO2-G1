@@ -100,3 +100,68 @@ dectobiForm.addEventListener('submit', async (event) => {
         dectobiResult.innerHTML = `<p class="error">${err.message}</p>`;
     }
 });
+
+
+/* ===== Feature 3: Non-restoring Division ===== */
+const divForm = document.getElementById('div-form');
+const divResult = document.getElementById('div-result');
+
+// Make the backend's step text easier to read: "lss" -> "<", "geq" -> "≥"
+function cleanAction(text) {
+    return text.replace(/ lss /g, ' < ').replace(/ geq /g, ' ≥ ');
+}
+
+divForm.addEventListener('submit', async (event) => {
+    event.preventDefault(); // stop the page from reloading
+
+    const dividend = document.getElementById('div-a').value.trim();
+    const divisor = document.getElementById('div-b').value.trim();
+    const bits = document.getElementById('div-bits').value.trim();
+
+    // Check the inputs before calling the backend
+    if (!/^\d+$/.test(dividend) || !/^\d+$/.test(divisor)) {
+        divResult.innerHTML = '<p class="error">Dividend and divisor must be whole numbers, 0 or more.</p>';
+        return;
+    }
+    if (BigInt(divisor) === 0n) {
+        divResult.innerHTML = '<p class="error">Cannot divide by zero.</p>';
+        return;
+    }
+    if (!/^\d+$/.test(bits) || Number(bits) < 2) {
+        divResult.innerHTML = '<p class="error">Data size must be a whole number, 2 bits or more.</p>';
+        return;
+    }
+
+    try {
+        const data = await getJSON(
+            `/api/nrd?a=${encodeURIComponent(dividend)}&b=${encodeURIComponent(divisor)}&bits=${encodeURIComponent(bits)}`
+        );
+
+        if (data.error) {
+            divResult.innerHTML = `<p class="error">${data.error}</p>`;
+            return;
+        }
+
+        // One table row per step: A and Q registers after that pass, plus what was done
+        const rows = data.steps.map(step => `
+            <tr>
+                <td>${step.cycle}</td>
+                <td><span class="binary-sm">${groupBits(step.binary_A)}</span> <span class="muted">(${step.decimal_A})</span></td>
+                <td><span class="binary-sm">${groupBits(step.binary_Q)}</span> <span class="muted">(${step.decimal_Q})</span></td>
+                <td>${cleanAction(step.action)}</td>
+            </tr>`).join('');
+
+        divResult.innerHTML = `
+            <p class="muted">${dividend} ÷ ${divisor}:</p>
+            <p><span class="label">Quotient (Q):</span> <span class="binary">${data.quotient}</span></p>
+            <p><span class="label">Remainder (A):</span> <span class="binary">${data.remainder}</span></p>
+            <table>
+                <thead>
+                    <tr><th>Pass</th><th>A (remainder)</th><th>Q (quotient)</th><th>Action</th></tr>
+                </thead>
+                <tbody>${rows}</tbody>
+            </table>`;
+    } catch (err) {
+        divResult.innerHTML = `<p class="error">${err.message}</p>`;
+    }
+});
