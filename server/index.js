@@ -1,4 +1,5 @@
 const nrd = require('./nrd');
+const dectobi = require('./dectobi');
 
 const express = require('express');
 const cors = require('cors');
@@ -20,6 +21,14 @@ app.get('/api/nrd', (req, res) => {
     const right = Number(req.query.b);
     const bits = Number(req.query.bits);
     res.json({ status: 200, ...nrd(left, right, bits) });
+});
+
+app.get('/api/dectobi', (req, res) => {
+    if (!req.query.n || !req.query.d)
+        return res.status(400).json({ status: 400, error: 'Number and size required.' });
+    const num = Number(req.query.n);
+    const size = Number(req.query.d);
+    res.json({ status: 200, ...dectobi(num, size) });
 });
 
 app.listen(PORT, () => {
