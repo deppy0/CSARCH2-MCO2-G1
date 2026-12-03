@@ -44,7 +44,7 @@ function unsignedBinary(n, b) {
 
     // Handle zero
     if (n === 0n)
-        return '0'.padStart(b, '0');
+        return '0'.padStart(Number(b), '0');
 
     let binaryResult = '';
 
