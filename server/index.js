@@ -18,10 +18,11 @@ app.get('/api/text', (req, res) => {
 app.get('/api/nrd', (req, res) => {
     if (!req.query.a || !req.query.b)
         return res.status(400).json({ status: 400, error: 'Both left and right operands required.' });
-    const left = Number(req.query.a);
-    const right = Number(req.query.b);
-    const bits = Number(req.query.bits);
-    res.json({ status: 200, ...nrd(left, right, bits) });
+    try {
+        return res.json({ ...nrd(req.query.a, req.query.b) });
+    } catch (e) {
+        return res.status(e.status).json({ error: e.message });
+    }
 });
 
 app.get('/api/dectobi', (req, res) => {
