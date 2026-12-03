@@ -138,11 +138,11 @@ function dectobi(num, size) {
 //test cases to show sa demo
 //  console.log(dectobi(0,1)); 
 // console.log(dectobi(255,8)); 
-// console.log(dectobi("255","8"));
+console.log(dectobi("255","8"));
 // console.log(dectobi("256","8"));
 // console.log(dectobi("5","8"));
 // console.log(dectobi("-5","8"));
-// console.log(dectobi("18446744073709551615",64));
+console.log(dectobi("18446744073709551615",64));
 // console.log(dectobi("18446744073709551616","0"));
 console.log(dectobi("300","8"));
 // console.log(dectobi(127,8));
