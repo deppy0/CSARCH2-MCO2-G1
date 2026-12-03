@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Machine 1: Integer Machine</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Page header -->
+    <header>
+        <h1>Machine 1: Integer Machine</h1>
+        <p>CSARCH2 Simulation Project, Group 1</p>
+    </header>
+
+    <!-- Tab buttons: one for each feature -->
+    <nav>
+        <button data-tab="dectobi">Decimal to Binary</button>
+        <button data-tab="mul">Multiplication</button>
+        <button data-tab="div">Division</button>
+    </nav>
+
+    <main>
+        <!-- Feature 1: Decimal to unsigned and signed binary -->
+        <section id="dectobi">
+            <h2>Decimal to Unsigned and Signed Binary</h2>
+            <form id="dectobi-form">
+                <label for="dectobi-num">Decimal number</label>
+                <input id="dectobi-num" type="text" placeholder="e.g. -5">
+
+                <label for="dectobi-bits">Data size (bits)</label>
+                <input id="dectobi-bits" type="number" min="2" placeholder="e.g. 8">
+
+                <button type="submit" class="compute">Convert</button>
+            </form>
+            <div id="dectobi-result" class="result"></div>
+        </section>
+
+        <!-- Feature 2: Sequential circuit binary multiplier -->
+        <section id="mul">
+            <h2>Multiplication (Sequential Circuit Multiplier)</h2>
+            <form id="mul-form">
+                <label for="mul-format">Input format</label>
+                <select id="mul-format">
+                    <option value="decimal">Decimal</option>
+                    <option value="binary">Binary</option>
+                </select>
+
+                <label for="mul-a">Multiplicand (M)</label>
+                <input id="mul-a" type="text" placeholder="e.g. 7">
+
+                <label for="mul-b">Multiplier (Q)</label>
+                <input id="mul-b" type="text" placeholder="e.g. -3">
+
+                <label for="mul-bits">Data size (bits)</label>
+                <input id="mul-bits" type="number" min="2" placeholder="e.g. 4">
+
+                <button type="submit" class="compute">Multiply</button>
+            </form>
+            <div id="mul-result" class="result"></div>
+        </section>
+
+        <!-- Feature 3: Non-restoring division -->
+        <section id="div">
+            <h2>Division (Non-restoring)</h2>
+            <form id="div-form">
+
+                <label for="div-format">Input format</label>
+                <select id="div-format">
+                    <option value="decimal">Decimal</option>
+                    <option value="binary">Binary</option>
+                </select>
+
+                <label for="div-a">Dividend (Q)</label>
+                <input id="div-a" type="text" placeholder="e.g. 7">
+
+                <label for="div-b">Divisor (M)</label>
+                <input id="div-b" type="text" placeholder="e.g. 3">
+
+                <label for="div-bits">Data size (bits)</label>
+                <input id="div-bits" type="number" min="2" placeholder="e.g. 4">
+
+                <button type="submit" class="compute">Divide</button>
+            </form>
+            <div id="div-result" class="result"></div>
+        </section>
+    </main>
+    <script src="app.js"></script>
+</body>
+</html>
