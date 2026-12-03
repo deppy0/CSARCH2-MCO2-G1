@@ -60,7 +60,7 @@ function nrd(left, right) {
         });
     };
 
-    step('0', `Pass 0 (initialize A = ${bigbinary(0n, Number(bits_A))}, Q = ${bigbinary(Q, Number(bits_Q))}, M = ${bigbinary(M, Number(bits_A))})`);
+    step('0', `Pass 0 (bits(A) = ${bits_A}, bits(Q) = ${bits_Q}, initialize A = ${bigbinary(0n, Number(bits_A))}, Q = ${bigbinary(Q, Number(bits_Q))}, M = ${bigbinary(M, Number(bits_A))})`);
     for (let i = 1n; i <= bits_Q; i++) {
         const neg_A = A < 0n;
         const msb_Q = (Q >> (bits_Q - 1n)) & 1n;
