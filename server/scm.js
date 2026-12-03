@@ -20,59 +20,66 @@ function scm(left, right, bits) {
         e.status = 400;
         throw e;
     }
-    if (!Number.isInteger(bits) || bits <= 0) {
+    if (!Number.isInteger(bits) || bits < 2) {
         const e = new Error('Invalid bits specified.');
         e.status = 400;
         throw e;
     }
 
     const M = BigInt(left);
-    let Q = BigInt(right);
-    let A = 0n;
-    let C = 0n;
+    const Q_signed = BigInt(right);
     const bits_n = BigInt(bits);
-    const mask = (1n << bits_n) - 1n;
+    const min = -(1n << (bits_n - 1n));
+    const max = (1n << (bits_n - 1n)) - 1n;
 
-    if (M < 0n || M > mask || Q < 0n || Q > mask) {
-        const e = new Error(`Operands must be unsigned and fit within ${bits} bits`);
+    if (M < min || M > max || Q_signed < min || Q_signed > max) {
+        const e = new Error(`Operands must fit within ${bits}-bit signed range (${min} to ${max})`);
         e.status = 400;
         throw e;
     }
+
+    let A = 0n;
+    let Q = BigInt.asUintN(bits, Q_signed);
+    let q_1 = 0n;
 
     const steps = [];
     const step = (cycle, action) => {
         steps.push({
             cycle,
             action,
-            binary_C: C.toString(),
             binary_A: bigbinary(A, bits),
             decimal_A: A.toString(),
             binary_Q: bigbinary(Q, bits),
-            decimal_Q: Q.toString(),
+            decimal_Q: BigInt.asIntN(bits, Q).toString(),
+            q_minus_1: q_1.toString(),
         });
     };
 
-    step('0', `Pass 0 (bits = ${bits}, initialize C = 0, A = ${bigbinary(0n, bits)}, Q = ${bigbinary(Q, bits)}, M = ${bigbinary(M, bits)})`);
+    step('0', `Pass 0 (bits = ${bits}, initialize A = ${bigbinary(0n, bits)}, Q = ${bigbinary(Q, bits)}, Q-1 = 0, M = ${bigbinary(M, bits)})`);
 
     for (let i = 1n; i <= bits_n; i++) {
         const q0 = Q & 1n;
-        if (q0 === 1n) {
-            const sum = A + M;
-            C = (sum >> bits_n) & 1n;
-            A = sum & mask;
-            step(i.toString(), `Pass ${i} (C, A = A + M since lsb(Q) = 1)`);
+        const prev_q_1 = q_1;
+        if (q0 === 1n && prev_q_1 === 0n) {
+            A -= M;
+            step(i.toString(), `Pass ${i} (A = A - M since Q0, Q-1 = 10)`);
+        } else if (q0 === 0n && prev_q_1 === 1n) {
+            A += M;
+            step(i.toString(), `Pass ${i} (A = A + M since Q0, Q-1 = 01)`);
         }
+
         const a0 = A & 1n;
+        q_1 = q0;
         Q = (Q >> 1n) | (a0 << (bits_n - 1n));
-        A = (A >> 1n) | (C << (bits_n - 1n));
-        C = 0n;
-        const shiftAction = q0 === 1n
-            ? `Pass ${i} (Shift right C, A, Q)`
-            : `Pass ${i} (No add since lsb(Q) = 0, shift right C, A, Q)`;
+        A = A >> 1n;
+
+        const shiftAction = q0 !== prev_q_1
+            ? `Pass ${i} (Arithmetic shift right A, Q, Q-1)`
+            : `Pass ${i} (No add/sub since Q0, Q-1 = ${q0}${prev_q_1}, arithmetic shift right A, Q, Q-1)`;
         step(i.toString(), shiftAction);
     }
 
-    const product = (A << bits_n) | Q;
+    const product = (A << bits_n) + Q;
     step('END', 'Result (Product = A, Q)');
 
     return {

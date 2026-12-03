@@ -70,6 +70,22 @@ function readOperand(text, format, name) {
 }
 
 
+function readSignedOperand(text, format, bits, name) {
+    if (format === 'binary') {
+        if (!/^[01]+$/.test(text)) {
+            return { error: `${name} must only have 0s and 1s (example: 1101).` };
+        }
+        if (text.length > Number(bits)) {
+            return { error: `${name} exceeds ${bits} bits.` };
+        }
+        return { value: BigInt.asIntN(Number(bits), BigInt('0b' + text)).toString() };
+    }
+    if (!/^-?\d+$/.test(text)) {
+        return { error: `${name} must be a whole number (example: 7 or -3).` };
+    }
+    return { value: BigInt(text).toString() };
+}
+
 function bindFormatPlaceholders(selectId, aId, bId, placeholders) {
     const select = document.getElementById(selectId);
     const inputA = document.getElementById(aId);
@@ -84,8 +100,8 @@ function bindFormatPlaceholders(selectId, aId, bId, placeholders) {
 }
 
 bindFormatPlaceholders('mul-format', 'mul-a', 'mul-b', {
-    decimal: ['e.g. 11', 'e.g. 13'],
-    binary: ['e.g. 1011', 'e.g. 1101'],
+    decimal: ['e.g. 7', 'e.g. -3'],
+    binary: ['e.g. 0111', 'e.g. 1101'],
 });
 
 bindFormatPlaceholders('div-format', 'div-a', 'div-b', {
@@ -152,9 +168,15 @@ mulForm.addEventListener('submit', async (event) => {
     const format = document.getElementById('mul-format').value;
     const rawA = document.getElementById('mul-a').value.trim();
     const rawB = document.getElementById('mul-b').value.trim();
-    const a = readOperand(rawA, format, 'Multiplicand');
-    const b = readOperand(rawB, format, 'Multiplier');
     const bits = document.getElementById('mul-bits').value.trim();
+
+    if (!/^\d+$/.test(bits) || Number(bits) < 2) {
+        mulResult.innerHTML = '<p class="error">Data size must be a whole number, 2 bits or more.</p>';
+        return;
+    }
+
+    const a = readSignedOperand(rawA, format, bits, 'Multiplicand');
+    const b = readSignedOperand(rawB, format, bits, 'Multiplier');
 
     if (a.error || b.error) {
         mulResult.innerHTML = `<p class="error">${a.error || b.error}</p>`;
@@ -162,11 +184,6 @@ mulForm.addEventListener('submit', async (event) => {
     }
     const multiplicand = a.value;
     const multiplier = b.value;
-
-    if (!/^\d+$/.test(bits) || Number(bits) < 2) {
-        mulResult.innerHTML = '<p class="error">Data size must be a whole number, 2 bits or more.</p>';
-        return;
-    }
 
     try {
         const data = await getJSON(
@@ -181,9 +198,9 @@ mulForm.addEventListener('submit', async (event) => {
         const rows = data.steps.map(step => `
             <tr>
                 <td>${step.cycle}</td>
-                <td><span class="binary-sm">${step.binary_C}</span></td>
                 <td><span class="binary-sm">${groupBits(step.binary_A)}</span> <span class="muted">(${step.decimal_A})</span></td>
                 <td><span class="binary-sm">${groupBits(step.binary_Q)}</span> <span class="muted">(${step.decimal_Q})</span></td>
+                <td><span class="binary-sm">${step.q_minus_1}</span></td>
                 <td>${step.action}</td>
             </tr>`).join('');
 
@@ -195,7 +212,7 @@ mulForm.addEventListener('submit', async (event) => {
             <p><span class="label">Product (Binary):</span> <span class="binary">${groupBits(data.binary_product)}</span></p>
             <table>
                 <thead>
-                    <tr><th>Pass</th><th>C</th><th>A</th><th>Q</th><th>Action</th></tr>
+                    <tr><th>Pass</th><th>A</th><th>Q</th><th>Q-1</th><th>Action</th></tr>
                 </thead>
                 <tbody>${rows}</tbody>
             </table>`;
