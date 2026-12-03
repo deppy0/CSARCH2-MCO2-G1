@@ -28,8 +28,8 @@ app.get('/api/nrd', (req, res) => {
 app.get('/api/dectobi', (req, res) => {
     if (!req.query.n || !req.query.d)
         return res.status(400).json({ status: 400, error: 'Number and size required.' });
-    const num = Number(req.query.n);
-    const size = Number(req.query.d);
+    const num = String(req.query.n);
+    const size = String(req.query.d);
     res.json({ status: 200, ...dectobi(num, size) });
 });
 
