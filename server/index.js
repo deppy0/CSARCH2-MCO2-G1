@@ -17,9 +17,14 @@ app.get('/api/text', (req, res) => {
 
 app.get('/api/nrd', (req, res) => {
     if (!req.query.a || !req.query.b)
-        return res.status(400).json({ status: 400, error: 'Both left and right operands required.' });
+        return res.status(400).json({ error: 'Both left and right operands required.' });
+    if (!req.query.bits)
+        return res.status(400).json({ error: 'Bits required to be specified.' })
+    const bits = Number(req.query.bits);
+    if (!Number.isInteger(bits) || bits <= 0)
+        return res.status(400).json({ error: 'Invalid bits specified.' });
     try {
-        return res.json({ ...nrd(req.query.a, req.query.b) });
+        return res.json({ ...nrd(req.query.a, req.query.b, bits) });
     } catch (e) {
         return res.status(e.status).json({ error: e.message });
     }

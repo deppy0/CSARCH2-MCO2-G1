@@ -21,7 +21,7 @@ function minBits(n) {
     return big.toString(2).length;
 }
 
-function nrd(left, right) {
+function nrd(left, right, bits) {
     if (!isBigInt(left) || !isBigInt(right)) {
         const e = new Error('Invalid parameters passed to NRD');
         e.status = 400;
@@ -34,21 +34,19 @@ function nrd(left, right) {
         e.status = 400;
         throw e;
     }
-    
     let A = 0n;
     let Q = BigInt(_left);
     const M = BigInt(_right);
-    const bits_Q = BigInt(minBits(_left) < 4n ? 4n : minBits(_left));
-    const bits_A = bits_Q + 1n;
-    const mask_Q = (1n << bits_Q) - 1n;
-    const steps = [];
-
+    const min_bits_Q = BigInt(minBits(_left) < 4n ? 4n : minBits(_left));
+    const mask_Q = (1n << BigInt(bits)) - 1n;
+    
     if (_left < 0n || _left > mask_Q || _right < 0n || _right > mask_Q) {
-        const e = new Error(`Operands must be unsigned and fit within ${bits_Q} bits`);
+        const e = new Error(`Operands must be unsigned and fit within ${min_bits_Q} bits`);
         e.status = 400;
         throw e;
     }
-
+    
+    const steps = [];
     const step = (cycle, action) => {
         steps.push({
             cycle,
@@ -60,6 +58,8 @@ function nrd(left, right) {
         });
     };
 
+    const bits_Q = BigInt(bits);
+    const bits_A = bits_Q + 1n;
     step('0', `Pass 0 (bits(A) = ${bits_A}, bits(Q) = ${bits_Q}, initialize A = ${bigbinary(0n, Number(bits_A))}, Q = ${bigbinary(Q, Number(bits_Q))}, M = ${bigbinary(M, Number(bits_A))})`);
     for (let i = 1n; i <= bits_Q; i++) {
         const neg_A = A < 0n;
