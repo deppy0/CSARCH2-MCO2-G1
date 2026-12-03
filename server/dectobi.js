@@ -5,11 +5,6 @@ function unsignedBinary(n, b) {
     }    
     const max = ((2n ** BigInt(b)) - 1n);
     console.log(`Max value for ${b} bits: ${max}`);
-    if (n > max){
-        console.log('ELISA here: n is out of range');
-        console.log(`n: ${n}, max: ${max}`);
-        // console.log(`max - n: ${max - n}`);
-    }
         
     if (n < 0n || n > max){//check that n is within 0 to (2^b)-1
         console.log('INVALID (unsigned): number must be in the range of 0 to (2^b)-1 for unsigned binary representation.');
@@ -136,7 +131,7 @@ function dectobi(num, size) {
         console.log('INVALID: error occurred while converting input to bigint.');
         return null;
     }
-    console.log(`ELISA n start: ${num}, size: ${size}`);
+    console.log(`===Start: ${num}, size: ${size}===`);
     return { unsignedBinary: unsignedBinary(num, size), signedBinary: signedBinary(num, size) };
 }
 
