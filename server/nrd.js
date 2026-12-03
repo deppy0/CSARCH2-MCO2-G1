@@ -1,34 +1,49 @@
-function binary(n, b) {
-    if (!Number.isInteger(n) || !Number.isInteger(b))
+function isBigInt(s) {
+    try {
+        BigInt(s);
+        return true;
+    } catch (e) {
+        return false;
+    }
+}
+
+function bigbinary(n, b) {
+    if (!isBigInt(n) || !Number.isInteger(b) || b <= 0)
         return null;
-    const mask = (1 << b) - 1;
-    return ((n & mask) >>> 0).toString(2).padStart(b, '0');
+    const unsigned = BigInt.asUintN(Number(b), BigInt(n));
+    return unsigned.toString(2).padStart(Number(b), '0');
 }
 
 function minBits(n) {
-    if (!Number.isInteger(n))
+    if (!isBigInt(n))
         return null;
-    if (n === 0)
-        return 1;
-    return Math.floor(Math.log2(n)) + 1;
+    const big = BigInt(n);
+    return big.toString(2).length;
 }
 
 function nrd(left, right) {
-    if (right === 0) {
+    if (!isBigInt(left) || !isBigInt(right)) {
+        const e = new Error('Invalid parameters passed to NRD');
+        e.status = 400;
+        throw e;
+    }
+    const _left = BigInt(left);
+    const _right = BigInt(right);
+    if (_right === 0n) {
         const e = new Error('Division by zero');
         e.status = 400;
         throw e;
     }
     
-    let A = 0
-    let Q = left;
-    const M = right;
-    const bits_Q = minBits(left);
-    const bits_A = bits_Q + 1;
-    const mask_Q = (1 << bits_Q) - 1;
+    let A = 0n;
+    let Q = BigInt(_left);
+    const M = BigInt(_right);
+    const bits_Q = BigInt(minBits(_left) < 4n ? 4n : minBits(_left));
+    const bits_A = bits_Q + 1n;
+    const mask_Q = (1n << bits_Q) - 1n;
     const steps = [];
 
-    if (left < 0 || left > mask_Q || right < 0 || right > mask_Q) {
+    if (_left < 0n || _left > mask_Q || _right < 0n || _right > mask_Q) {
         const e = new Error(`Operands must be unsigned and fit within ${bits_Q} bits`);
         e.status = 400;
         throw e;
@@ -38,28 +53,28 @@ function nrd(left, right) {
         steps.push({
             cycle,
             action,
-            binary_A: binary(A, bits_A),
-            decimal_A: A,
-            binary_Q: binary(Q, bits_Q),
-            decimal_Q: Q,
+            binary_A: bigbinary(A, Number(bits_A)),
+            decimal_A: A.toString(),
+            binary_Q: bigbinary(Q, Number(bits_Q)),
+            decimal_Q: Q.toString(),
         });
     };
 
-    step(0, `Pass 0 (initialize A = ${binary(0, bits_A)}, Q = ${binary(Q, bits_Q)}, M = ${binary(M, bits_A)})`);
-    for (let i = 1; i <= bits_Q; i++) {
-        const neg_A = A < 0;
-        const msb_Q = (Q >> (bits_Q - 1)) & 1;
+    step('0', `Pass 0 (initialize A = ${bigbinary(0n, Number(bits_A))}, Q = ${bigbinary(Q, Number(bits_Q))}, M = ${bigbinary(M, Number(bits_A))})`);
+    for (let i = 1n; i <= bits_Q; i++) {
+        const neg_A = A < 0n;
+        const msb_Q = (Q >> (bits_Q - 1n)) & 1n;
         /* shift A, Q left, Q's LSb to be changed, for now 0 */
-        A = (A << 1) | msb_Q;
-        Q = (Q << 1) & mask_Q;
+        A = (A << 1n) | msb_Q;
+        Q = (Q << 1n) & mask_Q;
         if (neg_A) A += M; else A -= M; /* perform A */
-        if (A < 0) Q &= ~1; else Q |= 1; /* set Q's LSb based on resulting A */
+        if (A < 0) Q &= ~1n; else Q |= 1n; /* set Q's LSb based on resulting A */
         const op_A = neg_A ? 'A = A + M since A lss 0' : 'A = A - M since A geq 0';
-        const op_Q = A < 0 ? 'msb(Q) = 0 since A lss 0' : 'msb(Q) = 1 since A geq 0';
-        step(i, `Pass ${i} (${op_Q}, ${op_A})`);
+        const op_Q = A < 0n ? 'lsb(Q) = 0 since A lss 0' : 'lsb(Q) = 1 since A geq 0';
+        step(i.toString(), `Pass ${i} (${op_Q}, ${op_A})`);
     }
     
-    if (A < 0) {
+    if (A < 0n) {
         A += M; /* last add to A iff. A < 0 */
         step('END', 'Result (A = A + M since A lss 0)');
     } else {
@@ -67,8 +82,8 @@ function nrd(left, right) {
     }
 
     return {
-        quotient: Q,
-        remainder: A,
+        quotient: Q.toString(),
+        remainder: A.toString(),
         steps,
     };
 }
