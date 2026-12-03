@@ -70,6 +70,30 @@ function readOperand(text, format, name) {
 }
 
 
+function bindFormatPlaceholders(selectId, aId, bId, placeholders) {
+    const select = document.getElementById(selectId);
+    const inputA = document.getElementById(aId);
+    const inputB = document.getElementById(bId);
+    const update = () => {
+        const pair = placeholders[select.value];
+        inputA.placeholder = pair[0];
+        inputB.placeholder = pair[1];
+    };
+    select.addEventListener('change', update);
+    update();
+}
+
+bindFormatPlaceholders('mul-format', 'mul-a', 'mul-b', {
+    decimal: ['e.g. 11', 'e.g. 13'],
+    binary: ['e.g. 1011', 'e.g. 1101'],
+});
+
+bindFormatPlaceholders('div-format', 'div-a', 'div-b', {
+    decimal: ['e.g. 7', 'e.g. 3'],
+    binary: ['e.g. 0111', 'e.g. 0011'],
+});
+
+
 /* ===== Feature 1: Decimal to Binary ===== */
 const dectobiForm = document.getElementById('dectobi-form');
 const dectobiResult = document.getElementById('dectobi-result');
@@ -114,6 +138,69 @@ dectobiForm.addEventListener('submit', async (event) => {
             row('Signed (2\'s complement):', data.signedBinary, data.signedError, true);
     } catch (err) {
         dectobiResult.innerHTML = `<p class="error">${err.message}</p>`;
+    }
+});
+
+
+/* ===== Feature 2: Sequential Circuit Multiplication ===== */
+const mulForm = document.getElementById('mul-form');
+const mulResult = document.getElementById('mul-result');
+
+mulForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const format = document.getElementById('mul-format').value;
+    const rawA = document.getElementById('mul-a').value.trim();
+    const rawB = document.getElementById('mul-b').value.trim();
+    const a = readOperand(rawA, format, 'Multiplicand');
+    const b = readOperand(rawB, format, 'Multiplier');
+    const bits = document.getElementById('mul-bits').value.trim();
+
+    if (a.error || b.error) {
+        mulResult.innerHTML = `<p class="error">${a.error || b.error}</p>`;
+        return;
+    }
+    const multiplicand = a.value;
+    const multiplier = b.value;
+
+    if (!/^\d+$/.test(bits) || Number(bits) < 2) {
+        mulResult.innerHTML = '<p class="error">Data size must be a whole number, 2 bits or more.</p>';
+        return;
+    }
+
+    try {
+        const data = await getJSON(
+            `/api/mul?a=${encodeURIComponent(multiplicand)}&b=${encodeURIComponent(multiplier)}&bits=${encodeURIComponent(bits)}`
+        );
+
+        if (data.error) {
+            mulResult.innerHTML = `<p class="error">${data.error}</p>`;
+            return;
+        }
+
+        const rows = data.steps.map(step => `
+            <tr>
+                <td>${step.cycle}</td>
+                <td><span class="binary-sm">${step.binary_C}</span></td>
+                <td><span class="binary-sm">${groupBits(step.binary_A)}</span> <span class="muted">(${step.decimal_A})</span></td>
+                <td><span class="binary-sm">${groupBits(step.binary_Q)}</span> <span class="muted">(${step.decimal_Q})</span></td>
+                <td>${step.action}</td>
+            </tr>`).join('');
+
+        mulResult.innerHTML = `
+            <p class="muted">${format === 'binary'
+                ? `${rawA} × ${rawB} (binary) = ${multiplicand} × ${multiplier} (decimal)`
+                : `${multiplicand} × ${multiplier}`}:</p>
+            <p><span class="label">Product (Decimal):</span> <span class="binary">${data.product}</span></p>
+            <p><span class="label">Product (Binary):</span> <span class="binary">${groupBits(data.binary_product)}</span></p>
+            <table>
+                <thead>
+                    <tr><th>Pass</th><th>C</th><th>A</th><th>Q</th><th>Action</th></tr>
+                </thead>
+                <tbody>${rows}</tbody>
+            </table>`;
+    } catch (err) {
+        mulResult.innerHTML = `<p class="error">${err.message}</p>`;
     }
 });
 

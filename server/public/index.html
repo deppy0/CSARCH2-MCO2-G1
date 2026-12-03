@@ -39,6 +39,25 @@
         <!-- Feature 2: Sequential circuit binary multiplier -->
         <section id="mul">
             <h2>Multiplication (Sequential Circuit Multiplier)</h2>
+            <form id="mul-form">
+                <label for="mul-format">Input format</label>
+                <select id="mul-format">
+                    <option value="decimal">Decimal</option>
+                    <option value="binary">Binary</option>
+                </select>
+
+                <label for="mul-a">Multiplicand (M)</label>
+                <input id="mul-a" type="text" placeholder="e.g. 11">
+
+                <label for="mul-b">Multiplier (Q)</label>
+                <input id="mul-b" type="text" placeholder="e.g. 13">
+
+                <label for="mul-bits">Data size (bits)</label>
+                <input id="mul-bits" type="number" min="2" placeholder="e.g. 4">
+
+                <button type="submit" class="compute">Multiply</button>
+            </form>
+            <div id="mul-result" class="result"></div>
         </section>
 
         <!-- Feature 3: Non-restoring division -->
