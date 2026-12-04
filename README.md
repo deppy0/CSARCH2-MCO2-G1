@@ -12,7 +12,7 @@ A web-based application that performs integer arithmetic and binary conversions.
 Both multiplication and division support decimal or binary operands and display step-by-step solutions and final results.
 
 ### Video Presentation
-[Watch the Project Presentation](https://www.youtube.com/watch?v=_Mg5ZjSh2So)
+(https://www.youtube.com/watch?v=_Mg5ZjSh2So)
 
 ### Screenshots
 Screenshots of the program outputs and test cases are included in this repository.
